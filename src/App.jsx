@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 
+
 function App() {
 
   // variables or state setter for storing the API call data
@@ -42,11 +43,15 @@ function App() {
   }
 
   return (
-    <div>
-      <h1>Todo Dashboard</h1>
-      <p>Total todos: {todos.length}</p>
+    <div className="app">
+      <div className="header">
+        <h1>Todo<span>Board</span></h1>
+        <p>Showing {paginated.length} of {filtered.length} todos — Page {page} of {totalPages}</p>
+      </div>
 
+      {/* Search box functionality */}
       <input
+      className="search-box"
     type="text"
     placeholder="Search by title, ID, user ID..."
     value={search}
@@ -56,7 +61,10 @@ function App() {
     }}
   />
 
-
+     <div className="table-wrapper">
+        <div className="table-info">
+          <strong>{filtered.length}</strong> results found
+        </div>
       <table border="3">
         <thead>
           <tr>
@@ -86,7 +94,8 @@ function App() {
               <td>{todo.title}</td>
               <td>{todo.completed ? 'Done' : 'Pending'}</td>
               <td>
-        <button onClick={() => setModal(todo)}>
+        <button className="btn btn-view"
+         onClick={() => setModal(todo)}>
           View
         </button>
       </td>
@@ -94,9 +103,12 @@ function App() {
           )))}
         </tbody>
       </table>
+      </div>
+
+       <div className="pagination">
       <div>
         {/* previous page button */}
-        <button
+        <button className="page-btn page-btn-wide"
         // update state of page variable to shift to next page
           onClick={() => setPage(page - 1)}
           disabled={page === 1}
@@ -106,7 +118,7 @@ function App() {
 
         {/* buttons for page numbers */}
         {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
-          <button
+          <button className="page-btn page-btn-wide"
             key={n}
             onClick={() => setPage(n)}
             style={{ fontWeight: page === n ? 'bold' : 'normal' }}
@@ -116,37 +128,52 @@ function App() {
         ))}
 
         {/* next page button */}
-        <button
+        <button className="page-btn page-btn-wide"
           onClick={() => setPage(page + 1)}
           disabled={page === totalPages}
         >
           Next
         </button>
         </div>
-        {/* Modal */}
-      {modal !== null && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          backgroundColor: 'rgba(0,0,0,0.5)',
-        }}>
-          <div style={{
-            background: 'white',
-            margin: '100px auto',
-            padding: '30px',
-            width: '400px',
-            borderRadius: '8px',
-          }}>
-            <h2>Todo Details</h2>
-            <p><strong>ID:</strong> {modal.id}</p>
-            <p><strong>User ID:</strong> {modal.userId}</p>
-            <p><strong>Title:</strong> {modal.title}</p>
-            <p><strong>Status:</strong> {modal.completed ? 'Done' : 'Pending'}</p>
+        </div>
 
-            <button onClick={() => setModal(null)}>
+        {/* Modal : the view popup button */}
+      {modal !== null && (
+        <div
+          className="modal-overlay"
+          onClick={() => setModal(null)}
+        >
+          <div
+            className="modal-box"
+            onClick={e => e.stopPropagation()}
+          >
+            <h2>Todo Details</h2>
+
+            <div className="modal-row">
+              <span className="modal-label">ID</span>
+              <span className="modal-value">#{modal.id}</span>
+            </div>
+            <div className="modal-row">
+              <span className="modal-label">User ID</span>
+              <span className="modal-value">User {modal.userId}</span>
+            </div>
+            <div className="modal-row">
+              <span className="modal-label">Title</span>
+              <span className="modal-value">{modal.title}</span>
+            </div>
+            <div className="modal-row">
+              <span className="modal-label">Status</span>
+              <span className="modal-value">
+                <span className={`badge ${modal.completed ? 'badge-done' : 'badge-pending'}`}>
+                  {modal.completed ? 'Done' : 'Pending'}
+                </span>
+              </span>
+            </div>
+
+            <button
+              className="modal-close"
+              onClick={() => setModal(null)}
+            >
               Close
             </button>
           </div>
